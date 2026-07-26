@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiring Command Center</title>
+<style>
+  :root {
+    --bg: #F4F7F6;
+    --surface: #FFFFFF;
+    --surface-2: #F4F7F6;
+    --surface-3: #E8EFED;
+    --border: #DDE4E1;
+    --border-strong: #ADBFB8;
+    --text: #142D26;
+    --text-secondary: #4A5B58;
+    --muted: #718280;
+    --muted-2: #A0AAAA;
+    --accent: #1B4D43;
+    --accent-dark: #0D2820;
+    --accent-soft: #E6F2EF;
+    --accent-bright: #2A6B5E;
+    --success: #2E7D6E;
+    --warning: #B8860B;
+    --danger: #C65555;
+    --info: #1B4D43;
+    --shadow: 0 20px 40px rgba(13, 40, 32, 0.14);
+    --shadow-soft: 0 8px 20px rgba(13, 40, 32, 0.08);
+    --shadow-xs: 0 2px 8px rgba(13, 40, 32, 0.05);
+    --radius: 16px;
+    --radius-lg: 20px;
+    --radius-sm: 10px;
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --sidebar-width: 250px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  button, input, select, textarea { font: inherit; }
+
+  /* ===== SHELL ===== */
+  .shell { display: flex; height: 100vh; width: 100%; overflow: hidden; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: linear-gradient(180deg, #0D2820 0%, #1B4D43 100%);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 20;
+    box-shadow: 4px 0 24px rgba(13, 40, 32, 0.18);
+  }
+  .sidebar::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(110, 231, 183, 0.06) 0%, transparent 35%),
+      radial-gradient(circle at 80% 90%, rgba(27, 77, 67, 0.15) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .sidebar > * { position: relative; z-index: 1; }
+
+  .sidebar-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 14px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+  .sidebar-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: #fff;
+  }
+  .sidebar-brand-text { flex: 1; min-width: 0; overflow: hidden; }
+  .sidebar-eyebrow {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.55); margin-bottom: 2px;
+  }
+  .sidebar-title {
+    font-size: 13px; font-weight: 800; color: #fff; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;
+  }
+
+  .sidebar-nav {
+    flex: 1; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .sidebar-nav::-webkit-scrollbar { width: 4px; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 11px; border-radius: 9px; border: none;
+    background: transparent; color: rgba(255, 255, 255, 0.65);
+    cursor: pointer; font-size: 12px; font-weight: 600; text-align: left;
+    white-space: nowrap; transition: var(--transition); width: 100%; position: relative;
+  }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+    color: #fff; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: -8px; top: 8px; bottom: 8px;
+    width: 3px; border-radius: 0 3px 3px 0; background: #6EE7B7;
+  }
+  .nav-icon {
+    width: 18px; height: 18px; flex-shrink: 0;
+    stroke: currentColor; fill: none; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .nav-badge {
+    margin-left: auto; background: rgba(110,231,183,0.16); border: 1px solid rgba(110,231,183,0.3);
+    color: #6EE7B7; font-size: 9px; font-weight: 800; border-radius: 999px; padding: 1px 7px;
+  }
+
+  .sidebar-footer {
+    padding: 10px 14px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 9px; color: rgba(255, 255, 255, 0.4); font-weight: 500;
+    flex-shrink: 0; letter-spacing: 0.04em;
+  }
+  .sidebar-footer b { color: rgba(255,255,255,0.7); font-weight: 700; }
+
+  /* ===== HEADER ===== */
+  .main-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 14px 22px; border-bottom: 1px solid var(--border);
+    background: var(--surface); flex-shrink: 0;
+  }
+  .main-header-left { flex: 1; min-width: 0; }
+  .main-header h2 {
+    margin: 0; font-size: 19px; line-height: 1.2; letter-spacing: -0.02em;
+    color: var(--text); font-weight: 800;
+  }
+  .workspace-meta { color: var(--text-secondary); margin-top: 3px; font-size: 11px; font-weight: 500; }
+  .main-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+    padding: 7px 12px; color: var(--success); background: var(--accent-soft);
+    border: 1px solid rgba(27, 77, 67, 0.2); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  }
+  .status-pill::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success); animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .btn {
+    border-radius: 999px; border: 1px solid var(--border); cursor: pointer;
+    padding: 8px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; white-space: nowrap; transition: var(--transition);
+    background: var(--surface-2); color: var(--text);
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--accent-bright); }
+  .btn.primary { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 8px 16px rgba(27, 77, 67, 0.2); }
+  .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn.danger { color: var(--danger); border-color: rgba(198,85,85,0.3); background: rgba(198,85,85,0.06); }
+  .btn.danger:hover { background: rgba(198,85,85,0.14); border-color: var(--danger); }
+  .btn.sm { padding: 5px 10px; font-size: 9px; }
+
+  /* ===== AREAS ===== */
+  .filters-bar {
+    padding: 10px 22px; background: var(--surface);
+    border-bottom: 1px solid var(--border); flex-shrink: 0; display: none;
+  }
+  .filters-bar.visible { display: block; }
+  .panel-area { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 14px 22px 16px; }
+  .panel-area::-webkit-scrollbar { width: 10px; }
+  .panel-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; border: 2px solid var(--bg); }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: panelIn 0.25s ease-out; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== FILTERS ===== */
+  .filters {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px; align-items: end;
+  }
+  .field label {
+    display: block; margin-bottom: 5px; color: var(--text-secondary);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .input, .select, textarea.input {
+    width: 100%; min-height: 34px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text); padding: 7px 12px; outline: none;
+    font-size: 12px; transition: var(--transition);
+  }
+  textarea.input { min-height: 62px; resize: vertical; line-height: 1.4; }
+  .input::placeholder { color: var(--muted); }
+  .input:focus, .select:focus, textarea.input:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(27, 77, 67, 0.1);
+    background: rgba(230, 242, 239, 0.3);
+  }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .quick-chip {
+    border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text-secondary); cursor: pointer; padding: 6px 12px; font-size: 9px;
+    font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; transition: var(--transition);
+  }
+  .quick-chip:hover { background: var(--surface-3); border-color: var(--accent-bright); }
+  .quick-chip.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+
+  /* ===== KPI ===== */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px; margin-bottom: 10px; align-items: stretch;
+  }
+  .kpi-card {
+    padding: 12px 14px; border-top: 3px solid var(--card-color, var(--accent));
+    position: relative; overflow: hidden; border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--surface) 0%, rgba(230, 242, 239, 0.3) 100%);
+    border: 1px solid var(--border); box-shadow: var(--shadow-xs); transition: var(--transition);
+  }
+  .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(13, 40, 32, 0.12); border-color: var(--card-color, var(--accent)); }
+  .kpi-label { color: var(--text-secondary); font-size: 9px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.85; }
+  .kpi-value { margin-top: 6px; font-size: 22px; line-height: 1; font-weight: 800; color: var(--card-color, var(--accent)); letter-spacing: -0.02em; }
+  .kpi-sub { margin-top: 4px; color: var(--muted); font-size: 9px; min-height: 13px; line-height: 1.3; font-weight: 500; }
+
+  /* ===== GRID / CARDS ===== */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 10px; margin-bottom: 10px; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-bottom: 10px; align-items: start; }
+  .card {
+    padding: 12px 14px; min-width: 0; border-radius: var(--radius-sm); transition: var(--transition);
+    background: linear-gradient(135deg, var(--surface) 0%, rgba(230, 242, 239, 0.1) 100%);
+    border: 1px solid var(--border); box-shadow: var(--shadow-xs); margin-bottom: 10px;
+  }
+  .card:hover { box-shadow: var(--shadow-soft); border-color: var(--accent-bright); }
+  .card-title {
+    display: flex; justify-content: space-between; gap: 8px; align-items: center;
+    margin-bottom: 10px; padding-bottom: 8px; color: var(--text); font-size: 11px;
+    font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    border-bottom: 1px solid rgba(221, 228, 225, 0.6);
+  }
+  .card-hint { color: var(--text-secondary); font-size: 9px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: 0.8; }
+
+  /* ===== BAR CHART ===== */
+  .bar-chart { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 52px; gap: 8px; align-items: center; }
+  .bar-label { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
+  .bar-track { height: 20px; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 100%); border: 1px solid var(--border); }
+  .bar-fill { height: 100%; display: flex; align-items: center; padding-left: 8px; color: #fff; font-size: 9px; font-weight: 800; min-width: 18px; border-radius: 999px; transition: width 0.4s ease; }
+  .bar-value { text-align: right; font-weight: 700; font-size: 12px; color: var(--text); }
+
+  /* funnel stage rows (descending) */
+  .funnel { display: grid; gap: 5px; }
+  .funnel-row { display: grid; grid-template-columns: 160px 1fr 60px; gap: 8px; align-items: center; }
+  .funnel-stage { font-size: 11px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .funnel-bar-track { height: 18px; background: var(--surface-2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .funnel-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; color: #fff; font-size: 9px; font-weight: 800; min-width: 14px; transition: width 0.4s ease; }
+  .funnel-num { text-align: right; font-weight: 700; font-size: 12px; }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th {
+    position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--text-secondary);
+    padding: 11px 13px; border-bottom: 2px solid var(--border); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.06em; text-align: left; text-transform: uppercase; white-space: nowrap;
+  }
+  td { padding: 10px 13px; border-bottom: 1px solid var(--surface-2); vertical-align: top; font-size: 12px; }
+  tbody tr:hover td { background: var(--accent-soft); }
+  .name-cell { font-weight: 700; color: var(--accent); }
+  .sub-cell { color: var(--muted); font-size: 10px; margin-top: 3px; max-width: 260px; white-space: normal; }
+  .nowrap { white-space: nowrap; }
+  .row-actions { display: flex; gap: 5px; white-space: nowrap; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-secondary); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; transition: var(--transition);
+  }
+  .icon-btn:hover { border-color: var(--accent-bright); color: var(--accent); background: var(--accent-soft); }
+  .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); background: rgba(198,85,85,0.1); }
+  .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== PILLS ===== */
+  .pill {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 9px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary);
+    font-size: 9px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .pill.green, .pill.active, .pill.done, .pill.accepted { color: var(--success); background: rgba(46,125,110,0.12); border-color: rgba(46,125,110,0.3); }
+  .pill.red, .pill.high, .pill.blocked, .pill.closed-r { color: var(--danger); background: rgba(198,85,85,0.12); border-color: rgba(198,85,85,0.3); }
+  .pill.yellow, .pill.medium, .pill.waiting, .pill.planning, .pill.onhold, .pill.progress { color: var(--warning); background: rgba(184,134,11,0.12); border-color: rgba(184,134,11,0.3); }
+  .pill.accent { color: var(--accent); background: var(--accent-soft); border-color: rgba(27,77,67,0.2); }
+  .pill.muted, .pill.low, .pill.closed, .pill.todo { color: var(--muted); background: var(--surface-3); border-color: var(--border); }
+  .mini-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+
+  /* ===== LIST BLOCKS (home) ===== */
+  .list-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 8px 4px;
+    border-bottom: 1px solid var(--surface-2);
+  }
+  .list-item:last-child { border-bottom: 0; }
+  .list-main { flex: 1; min-width: 0; }
+  .list-title { font-weight: 700; font-size: 12px; color: var(--text); }
+  .list-sub { color: var(--muted); font-size: 10px; margin-top: 2px; }
+  .list-side { text-align: right; white-space: nowrap; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .no-data { color: var(--text-secondary); padding: 14px 0; font-style: italic; text-align: center; font-size: 12px; }
+  .date-overdue { color: var(--danger); font-weight: 700; }
+  .date-today { color: var(--warning); font-weight: 700; }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .section-head h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .section-head .hint { color: var(--text-secondary); font-size: 11px; font-weight: 500; }
+
+  /* ===== MODAL ===== */
+  .modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(13, 40, 32, 0.5); backdrop-filter: blur(4px); }
+  .modal.hidden { display: none; }
+  .modal-box {
+    width: min(760px, 100%); max-height: 86vh; display: grid; grid-template-rows: auto 1fr auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(13, 40, 32, 0.2); position: relative;
+  }
+  .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-size: 16px; font-weight: 800; color: var(--accent); }
+  .modal-sub { color: var(--text-secondary); font-size: 12px; margin-top: 3px; }
+  .modal-close {
+    position: absolute; right: 14px; top: 12px; border: 1px solid var(--border); border-radius: 6px;
+    width: 28px; height: 28px; background: var(--surface-2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; color: var(--text); font-weight: 700; transition: var(--transition);
+  }
+  .modal-close:hover { background: var(--surface-3); border-color: var(--accent-bright); }
+  .modal-body { overflow: auto; padding: 14px 16px; }
+  .modal-foot { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .form-field.full { grid-column: 1 / -1; }
+
+  .helper-note {
+    margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--accent-soft); border: 1px solid rgba(27,77,67,0.18);
+    color: var(--text-secondary); font-size: 10px; line-height: 1.5;
+  }
+  .helper-note b { color: var(--accent); }
+
+  footer.app-foot {
+    margin-top: 12px; color: var(--text-secondary); font-size: 9px; display: flex;
+    justify-content: space-between; gap: 10px; border-top: 1px solid var(--border);
+    padding-top: 8px; flex-wrap: wrap; font-weight: 500;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 820px) {
+    body { overflow: auto; }
+    .shell { flex-direction: column; height: auto; min-height: 100vh; }
+    .sidebar { width: 100%; height: auto; flex-direction: column; }
+    .sidebar-nav { flex-direction: row; overflow-x: auto; padding: 8px; gap: 4px; }
+    .nav-item { flex: 0 0 auto; padding: 8px 12px; }
+    .nav-item.active::before { display: none; }
+    .nav-label { display: inline; }
+    .sidebar-footer { display: none; }
+    .main { height: auto; overflow: visible; }
+    .panel-area { overflow: visible; }
+    .form-grid { grid-template-columns: 1fr; }
+    .main-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 4h18l-7 9v6l-4 2v-8L3 4z"/>
+        </svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-eyebrow">Deccan AI</div>
+        <div class="sidebar-title">Hiring Command Center</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="nav" aria-label="Sections"></nav>
+
+    <div class="sidebar-footer">
+      <div><b>Hiring Command Center</b></div>
+      <div id="buildStamp" style="margin-top:3px;opacity:0.8;">build —</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="main-header">
+      <div class="main-header-left">
+        <h2 id="viewTitle">Home Dashboard</h2>
+        <div class="workspace-meta" id="viewMeta">Client-side hiring operations workspace</div>
+      </div>
+      <div class="main-header-right">
+        <div class="status-pill" id="statusPill">Local Data</div>
+        <button class="btn primary" id="addBtn" style="display:none;">+ Add</button>
+        <button class="btn" id="settingsBtn">Admin</button>
+      </div>
+    </header>
+
+    <div class="filters-bar" id="filtersBar">
+      <div class="filters" id="filters"></div>
+      <div class="chip-row" id="quickChips"></div>
+    </div>
+
+    <div class="panel-area">
+      <section class="panel active" id="panel"></section>
+      <footer class="app-foot">
+        <span>Hiring Command Center &middot; data stored locally in your browser (localStorage)</span>
+        <span title="Timed Slack automations (9AM/6PM/hourly forms &amp; buttons) require a custom Slack app — see AUTOMATION_SPEC.md">Mirrors the Slack Hiring Command Center &middot; automations need a custom Slack app (see AUTOMATION_SPEC.md)</span>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Edit</div>
+      <div class="modal-sub" id="modalSub"></div>
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn danger" id="modalDelete" style="visibility:hidden;">Delete</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="modalCancel">Cancel</button>
+        <button class="btn primary" id="modalSave">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Hiring Command Center — vanilla JS, localStorage persisted
+   ============================================================ */
+"use strict";
+
+var PREFIX = 'hcc.';
+var COLORS = ['#1B4D43','#2A6B5E','#3F8B7E','#5AA89C','#B8860B','#C97A5C','#2E7D6E','#4A6B64'];
+var BUILD = '2026.07.26';
+
+function $(id){ return document.getElementById(id); }
+function escapeHtml(v){
+  if (v === null || v === undefined) return '';
+  return String(v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function num(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function pad(n){ return n < 10 ? '0'+n : ''+n; }
+function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function addDays(str, days){
+  var d = str ? new Date(str+'T00:00:00') : new Date();
+  d.setDate(d.getDate()+days);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function daysBetween(a, b){
+  var da = new Date(a+'T00:00:00'), db = new Date(b+'T00:00:00');
+  return Math.round((db - da) / 86400000);
+}
+function colorFor(i){ return COLORS[i % COLORS.length]; }
+function slug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,''); }
+
+/* ---- localStorage ---- */
+function load(key, fallback){
+  try {
+    var raw = localStorage.getItem(PREFIX + key);
+    if (raw === null || raw === undefined) return fallback;
+    return JSON.parse(raw);
+  } catch(e){ return fallback; }
+}
+function persist(key, val){
+  try { localStorage.setItem(PREFIX + key, JSON.stringify(val)); } catch(e){}
+}
+
+/* ---- Data store ---- */
+var DB = { projects: [], funnel: [], tasks: [], outreach: [], blockers: [] };
+
+function saveAll(){
+  persist('projects', DB.projects);
+  persist('funnel', DB.funnel);
+  persist('tasks', DB.tasks);
+  persist('outreach', DB.outreach);
+  persist('blockers', DB.blockers);
+}
+
+/* ---- Options ---- */
+var OPT = {
+  status: ['Planning','Active','On Hold','Closed'],
+  priority: ['High','Medium','Low'],
+  empType: ['Full-time','Part-time','Contract','Freelance'],
+  stage: ['TOFU','Outreach','Assessment','AI Interview','Human Interview','Offer','Onboarding'],
+  health: ['Green','Yellow','Red'],
+  taskStatus: ['To Do','In Progress','Waiting','Done','Blocked'],
+  channel: ['LinkedIn','Email','Facebook','WhatsApp','Referral','Associations','Other'],
+  blockerStatus: ['Open','In Progress','Resolved']
+};
+
+/* ---- Field schemas drive both the modal form and (partly) the tables ---- */
+var SCHEMA = {
+  projects: [
+    {k:'role', l:'Role Name', t:'text', req:true},
+    {k:'client', l:'Client', t:'text'},
+    {k:'status', l:'Status', t:'select', opt:OPT.status},
+    {k:'priority', l:'Priority', t:'select', opt:OPT.priority},
+    {k:'compensation', l:'Compensation', t:'text'},
+    {k:'empType', l:'Employment Type', t:'select', opt:OPT.empType},
+    {k:'location', l:'Location', t:'text'},
+    {k:'experience', l:'Experience Required', t:'text'},
+    {k:'openings', l:'Number of Openings', t:'number'},
+    {k:'targetDate', l:'Hiring Target Date', t:'date'},
+    {k:'manager', l:'Hiring Manager', t:'text'},
+    {k:'stage', l:'Current Hiring Stage', t:'select', opt:OPT.stage},
+    {k:'health', l:'Overall Health', t:'select', opt:OPT.health},
+    {k:'requirements', l:'Requirements', t:'textarea', full:true},
+    {k:'mustHave', l:'Must Have Skills', t:'textarea', full:true},
+    {k:'niceToHave', l:'Nice to Have Skills', t:'textarea', full:true},
+    {k:'blockers', l:'Current Blockers', t:'textarea', full:true},
+    {k:'nextAction', l:'Next Action', t:'text', full:true},
+    {k:'dueDate', l:'Due Date', t:'date'},
+    {k:'notes', l:'Notes', t:'textarea', full:true},
+    {k:'lastUpdated', l:'Last Updated', t:'date'}
+  ],
+  funnel: [
+    {k:'role', l:'Role', t:'text', req:true},
+    {k:'tofu', l:'TOFU', t:'number'},
+    {k:'registered', l:'Registered', t:'number'},
+    {k:'assessmentSent', l:'Assessment Sent', t:'number'},
+    {k:'assessmentCleared', l:'Assessment Cleared', t:'number'},
+    {k:'aiStarted', l:'AI Interview Started', t:'number'},
+    {k:'aiCompleted', l:'AI Interview Completed', t:'number'},
+    {k:'aiCleared', l:'AI Cleared', t:'number'},
+    {k:'humanInterview', l:'Human Interview', t:'number'},
+    {k:'offerReleased', l:'Offer Released', t:'number'},
+    {k:'offerAccepted', l:'Offer Accepted', t:'number'},
+    {k:'onboarded', l:'Onboarded', t:'number'}
+  ],
+  tasks: [
+    {k:'task', l:'Task', t:'text', req:true, full:true},
+    {k:'role', l:'Linked Hiring Role', t:'roleSelect'},
+    {k:'priority', l:'Priority', t:'select', opt:OPT.priority},
+    {k:'status', l:'Status', t:'select', opt:OPT.taskStatus},
+    {k:'dueDate', l:'Due Date', t:'date'},
+    {k:'dueTime', l:'Due Time', t:'time'},
+    {k:'duration', l:'Estimated Duration', t:'text'},
+    {k:'owner', l:'Owner', t:'text'},
+    {k:'notes', l:'Notes', t:'textarea', full:true},
+    {k:'completedDate', l:'Completed Date', t:'date'}
+  ],
+  outreach: [
+    {k:'role', l:'Role', t:'roleSelect'},
+    {k:'channel', l:'Outreach Channel', t:'select', opt:OPT.channel},
+    {k:'contacted', l:'Candidates Contacted', t:'number'},
+    {k:'replies', l:'Replies', t:'number'},
+    {k:'interviews', l:'Interviews Scheduled', t:'number'},
+    {k:'conversions', l:'Conversions', t:'number'},
+    {k:'followUp', l:'Next Follow-up Date', t:'date'},
+    {k:'status', l:'Status', t:'text'},
+    {k:'notes', l:'Notes', t:'textarea', full:true}
+  ],
+  blockers: [
+    {k:'role', l:'Role', t:'roleSelect'},
+    {k:'issue', l:'Issue', t:'textarea', req:true, full:true},
+    {k:'priority', l:'Priority', t:'select', opt:OPT.priority},
+    {k:'owner', l:'Owner', t:'text'},
+    {k:'reported', l:'Reported Date', t:'date'},
+    {k:'eta', l:'ETA', t:'date'},
+    {k:'status', l:'Status', t:'select', opt:OPT.blockerStatus},
+    {k:'resolution', l:'Resolution', t:'textarea', full:true}
+  ]
+};
+
+/* ============================================================
+   SEED DATA (first run only)
+   ============================================================ */
+function seed(){
+  var t = todayStr();
+  DB.projects = [
+    {id:uid(), role:'Management Consultant', client:'Deccan AI', status:'Active', priority:'High',
+     compensation:'$60/hr', empType:'Contract', location:'Remote (US hours)', experience:'5+ years strategy / consulting',
+     openings:3, targetDate:addDays(t,30), manager:'Priya Nair', stage:'AI Interview', health:'Yellow',
+     requirements:'Ex-MBB or Tier-1 consulting background; strong problem structuring and client comms.',
+     mustHave:'Case structuring, Excel modeling, stakeholder management',
+     niceToHave:'MBA, prior AI/tech-sector projects',
+     blockers:'AI interview pass rate lower than target; calibration in progress.',
+     nextAction:'Review AI interview rubric with panel', dueDate:addDays(t,1),
+     notes:'High-priority pod for Q3. Pipeline healthy at top, thinning mid-funnel.', lastUpdated:addDays(t,-1)},
+    {id:uid(), role:'Legal SME (US Laws)', client:'Deccan AI', status:'Active', priority:'High',
+     compensation:'$50/hr', empType:'Freelance', location:'Remote (US)', experience:'JD + 4 years US law practice',
+     openings:5, targetDate:addDays(t,45), manager:'Marcus Reed', stage:'Outreach', health:'Green',
+     requirements:'Licensed US attorney; ability to annotate and evaluate legal reasoning tasks.',
+     mustHave:'US bar admission, contract law, legal research',
+     niceToHave:'Litigation experience, LLM/annotation exposure',
+     blockers:'', nextAction:'Send second outreach batch on LinkedIn', dueDate:t,
+     notes:'Strong reply rates on associations channel. Ramp outreach this week.', lastUpdated:t},
+    {id:uid(), role:'Data Annotation Lead', client:'Deccan AI', status:'Planning', priority:'Medium',
+     compensation:'$35/hr', empType:'Full-time', location:'Hybrid (Bangalore)', experience:'3+ years data ops',
+     openings:2, targetDate:addDays(t,60), manager:'Anita Rao', stage:'TOFU', health:'Green',
+     requirements:'Lead annotation quality and throughput for domain datasets.',
+     mustHave:'Team leadership, QA workflows, spreadsheet fluency',
+     niceToHave:'Python basics, labeling tools (Labelbox)',
+     blockers:'Awaiting final headcount approval.', nextAction:'Finalize JD and comp band', dueDate:addDays(t,3),
+     notes:'Kickoff pending sign-off from ops.', lastUpdated:addDays(t,-2)},
+    {id:uid(), role:'Finance SME', client:'Deccan AI', status:'On Hold', priority:'Low',
+     compensation:'$45/hr', empType:'Contract', location:'Remote', experience:'CFA / 6+ years finance',
+     openings:1, targetDate:addDays(t,90), manager:'Priya Nair', stage:'TOFU', health:'Yellow',
+     requirements:'Financial modeling and valuation SME for eval tasks.',
+     mustHave:'Valuation, financial statements, Excel',
+     niceToHave:'CFA charter, equity research',
+     blockers:'Paused pending budget review.', nextAction:'Revisit after budget review', dueDate:addDays(t,14),
+     notes:'On hold this quarter.', lastUpdated:addDays(t,-6)}
+  ];
+
+  DB.funnel = [
+    {id:uid(), role:'Management Consultant', tofu:500, registered:380, assessmentSent:300, assessmentCleared:210,
+     aiStarted:160, aiCompleted:120, aiCleared:70, humanInterview:40, offerReleased:12, offerAccepted:6, onboarded:3},
+    {id:uid(), role:'Legal SME (US Laws)', tofu:220, registered:150, assessmentSent:110, assessmentCleared:78,
+     aiStarted:55, aiCompleted:40, aiCleared:24, humanInterview:15, offerReleased:6, offerAccepted:4, onboarded:2}
+  ];
+
+  DB.tasks = [
+    {id:uid(), task:'Review AI interview rubric with panel', role:'Management Consultant', priority:'High',
+     status:'In Progress', dueDate:t, dueTime:'15:00', duration:'1h', owner:'Priya Nair',
+     notes:'Calibrate scoring against last 20 transcripts.', completedDate:''},
+    {id:uid(), task:'Send second LinkedIn outreach batch', role:'Legal SME (US Laws)', priority:'High',
+     status:'To Do', dueDate:t, dueTime:'10:00', duration:'45m', owner:'Marcus Reed',
+     notes:'Target 60 licensed attorneys.', completedDate:''},
+    {id:uid(), task:'Chase pending assessment submissions', role:'Management Consultant', priority:'Medium',
+     status:'Waiting', dueDate:addDays(t,-1), dueTime:'12:00', duration:'30m', owner:'Ravi Kumar',
+     notes:'12 candidates yet to submit.', completedDate:''},
+    {id:uid(), task:'Finalize Data Annotation Lead JD', role:'Data Annotation Lead', priority:'Medium',
+     status:'To Do', dueDate:addDays(t,3), dueTime:'17:00', duration:'2h', owner:'Anita Rao',
+     notes:'Include comp band and QA responsibilities.', completedDate:''},
+    {id:uid(), task:'Publish weekly hiring metrics summary', role:'', priority:'Low',
+     status:'Done', dueDate:addDays(t,-2), dueTime:'18:00', duration:'40m', owner:'Priya Nair',
+     notes:'Shared in #hiring channel.', completedDate:addDays(t,-2)},
+    {id:uid(), task:'Schedule human interviews for AI-cleared', role:'Management Consultant', priority:'High',
+     status:'Blocked', dueDate:addDays(t,2), dueTime:'11:00', duration:'1h', owner:'Priya Nair',
+     notes:'Blocked on interviewer availability.', completedDate:''},
+    {id:uid(), task:'Confirm onboarding docs for 2 hires', role:'Legal SME (US Laws)', priority:'Medium',
+     status:'In Progress', dueDate:addDays(t,4), dueTime:'14:00', duration:'1h', owner:'Marcus Reed',
+     notes:'', completedDate:''}
+  ];
+
+  DB.outreach = [
+    {id:uid(), role:'Legal SME (US Laws)', channel:'LinkedIn', contacted:120, replies:34, interviews:12, conversions:4,
+     followUp:addDays(t,2), status:'Active', notes:'Best response from senior counsel titles.'},
+    {id:uid(), role:'Legal SME (US Laws)', channel:'Associations', contacted:60, replies:26, interviews:9, conversions:3,
+     followUp:addDays(t,1), status:'Active', notes:'Bar association mailer performed well.'},
+    {id:uid(), role:'Management Consultant', channel:'Email', contacted:200, replies:38, interviews:14, conversions:5,
+     followUp:addDays(t,3), status:'Active', notes:'Cold email to ex-MBB alumni lists.'},
+    {id:uid(), role:'Management Consultant', channel:'Referral', contacted:25, replies:18, interviews:10, conversions:4,
+     followUp:addDays(t,5), status:'Active', notes:'Employee referrals convert best.'},
+    {id:uid(), role:'Data Annotation Lead', channel:'WhatsApp', contacted:40, replies:12, interviews:3, conversions:1,
+     followUp:addDays(t,4), status:'Warming', notes:'Local ops community groups.'}
+  ];
+
+  DB.blockers = [
+    {id:uid(), role:'Management Consultant', issue:'Low AI interview pass rate vs target', priority:'High',
+     owner:'Priya Nair', reported:addDays(t,-3), eta:addDays(t,2), status:'In Progress',
+     resolution:'Recalibrating rubric and thresholds with panel.'},
+    {id:uid(), role:'Management Consultant', issue:'Interviewer availability limited next week', priority:'Medium',
+     owner:'Ravi Kumar', reported:addDays(t,-1), eta:addDays(t,4), status:'Open', resolution:''},
+    {id:uid(), role:'Data Annotation Lead', issue:'Headcount approval pending from ops', priority:'Low',
+     owner:'Anita Rao', reported:addDays(t,-5), eta:addDays(t,7), status:'Open', resolution:''}
+  ];
+
+  saveAll();
+  persist('seeded', true);
+}
+
+function initData(){
+  if (!load('seeded', false)){
+    seed();
+  } else {
+    DB.projects = load('projects', []);
+    DB.funnel   = load('funnel', []);
+    DB.tasks    = load('tasks', []);
+    DB.outreach = load('outreach', []);
+    DB.blockers = load('blockers', []);
+  }
+}
+
+/* ============================================================
+   Small render helpers
+   ============================================================ */
+function pillClass(kind, val){
+  var v = slug(val);
+  if (kind === 'status'){ // project status
+    if (v === 'active') return 'active';
+    if (v === 'planning') return 'planning';
+    if (v === 'onhold') return 'onhold';
+    if (v === 'closed') return 'closed';
+  }
+  if (kind === 'priority'){
+    if (v === 'high') return 'high';
+    if (v === 'medium') return 'medium';
+    if (v === 'low') return 'low';
+  }
+  if (kind === 'health'){
+    if (v === 'green') return 'green';
+    if (v === 'yellow') return 'yellow';
+    if (v === 'red') return 'red';
+  }
+  if (kind === 'task'){
+    if (v === 'done') return 'done';
+    if (v === 'inprogress') return 'progress';
+    if (v === 'waiting') return 'waiting';
+    if (v === 'blocked') return 'blocked';
+    if (v === 'todo') return 'todo';
+  }
+  if (kind === 'blocker'){
+    if (v === 'resolved') return 'done';
+    if (v === 'inprogress') return 'progress';
+    if (v === 'open') return 'yellow';
+  }
+  return 'muted';
+}
+function pill(kind, val){
+  if (val === undefined || val === null || val === '') return '<span class="pill muted">—</span>';
+  return '<span class="pill '+pillClass(kind,val)+'">'+escapeHtml(val)+'</span>';
+}
+function conv(f){
+  var tofu = num(f.tofu);
+  if (tofu <= 0) return 0;
+  return Math.round((num(f.onboarded) / tofu) * 1000) / 10;
+}
+function dropoffs(f){ return Math.max(0, num(f.tofu) - num(f.onboarded)); }
+function roleNames(){
+  var seen = {}, out = [];
+  DB.projects.forEach(function(p){ if (p.role && !seen[p.role]){ seen[p.role]=1; out.push(p.role); } });
+  return out;
+}
+function dateCell(str){
+  if (!str) return '<span class="pill muted">—</span>';
+  var t = todayStr();
+  var cls = '';
+  if (str < t) cls = 'date-overdue';
+  else if (str === t) cls = 'date-today';
+  return '<span class="'+cls+'">'+escapeHtml(str)+'</span>';
+}
+
+/* ============================================================
+   NAV + STATE
+   ============================================================ */
+var NAV = [
+  {id:'home',      label:'Home Dashboard',        list:null,       icon:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'},
+  {id:'projects',  label:'Active Hiring Projects', list:'projects', icon:'<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>'},
+  {id:'funnel',    label:'Hiring Funnel',          list:'funnel',   icon:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'},
+  {id:'tasks',     label:'Daily Tasks',            list:'tasks',    icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'},
+  {id:'outreach',  label:'Outreach Tracker',       list:'outreach', icon:'<path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/>'},
+  {id:'blockers',  label:'Blockers',               list:'blockers', icon:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}
+];
+
+var state = {
+  tab: 'home',
+  filters: { role:'', priority:'', status:'', stage:'', due:'all' }
+};
+
+function currentNav(){ for (var i=0;i<NAV.length;i++) if (NAV[i].id === state.tab) return NAV[i]; return NAV[0]; }
+
+function renderNav(){
+  var openBlockers = DB.blockers.filter(function(b){ return slug(b.status) !== 'resolved'; }).length;
+  var t = todayStr();
+  var todayTasks = DB.tasks.filter(function(x){ return x.dueDate === t && slug(x.status) !== 'done'; }).length;
+  var html = NAV.map(function(n){
+    var badge = '';
+    if (n.id === 'blockers' && openBlockers) badge = '<span class="nav-badge">'+openBlockers+'</span>';
+    if (n.id === 'tasks' && todayTasks) badge = '<span class="nav-badge">'+todayTasks+'</span>';
+    return '<button class="nav-item'+(n.id===state.tab?' active':'')+'" type="button" data-tab="'+n.id+'">'+
+      '<svg class="nav-icon" viewBox="0 0 24 24">'+n.icon+'</svg>'+
+      '<span class="nav-label">'+escapeHtml(n.label)+'</span>'+badge+'</button>';
+  }).join('');
+  $('nav').innerHTML = html;
+  Array.prototype.forEach.call($('nav').querySelectorAll('.nav-item'), function(btn){
+    btn.addEventListener('click', function(){ switchTab(btn.getAttribute('data-tab')); });
+  });
+}
+
+function switchTab(id){
+  state.tab = id;
+  state.filters = { role:'', priority:'', status:'', stage:'', due:'all' };
+  renderNav();
+  render();
+}
+
+/* ============================================================
+   FILTERS
+   ============================================================ */
+function filterableTab(){ return state.tab === 'projects' || state.tab === 'tasks' || state.tab === 'funnel'; }
+
+function renderFilters(){
+  var bar = $('filtersBar');
+  if (!filterableTab()){ bar.classList.remove('visible'); return; }
+  bar.classList.add('visible');
+
+  var roles = roleNames();
+  function opts(list, sel){
+    return '<option value="">All</option>' + list.map(function(o){
+      return '<option value="'+escapeHtml(o)+'"'+(o===sel?' selected':'')+'>'+escapeHtml(o)+'</option>';
+    }).join('');
+  }
+  var f = state.filters;
+  var fields = '';
+  fields += '<div class="field"><label>Role</label><select class="select" data-f="role">'+opts(roles, f.role)+'</select></div>';
+  fields += '<div class="field"><label>Priority</label><select class="select" data-f="priority">'+opts(OPT.priority, f.priority)+'</select></div>';
+  if (state.tab !== 'funnel'){
+    var statusOpts = state.tab === 'tasks' ? OPT.taskStatus : OPT.status;
+    fields += '<div class="field"><label>Status</label><select class="select" data-f="status">'+opts(statusOpts, f.status)+'</select></div>';
+  }
+  if (state.tab === 'projects'){
+    fields += '<div class="field"><label>Hiring Stage</label><select class="select" data-f="stage">'+opts(OPT.stage, f.stage)+'</select></div>';
+  }
+  $('filters').innerHTML = fields;
+  Array.prototype.forEach.call($('filters').querySelectorAll('select'), function(sel){
+    sel.addEventListener('change', function(){
+      state.filters[sel.getAttribute('data-f')] = sel.value;
+      render();
+    });
+  });
+
+  var chips = [['all','All'],['today','Today'],['overdue','Overdue'],['week','This week']];
+  $('quickChips').innerHTML = '<span style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary);align-self:center;margin-right:2px;">Due:</span>' +
+    chips.map(function(c){
+      return '<button class="quick-chip'+(f.due===c[0]?' active':'')+'" data-due="'+c[0]+'">'+c[1]+'</button>';
+    }).join('');
+  Array.prototype.forEach.call($('quickChips').querySelectorAll('.quick-chip'), function(btn){
+    btn.addEventListener('click', function(){ state.filters.due = btn.getAttribute('data-due'); render(); });
+  });
+}
+
+function dueMatches(dateStr){
+  var mode = state.filters.due;
+  if (mode === 'all') return true;
+  if (!dateStr) return false;
+  var t = todayStr();
+  if (mode === 'today') return dateStr === t;
+  if (mode === 'overdue') return dateStr < t;
+  if (mode === 'week'){ var d = daysBetween(t, dateStr); return d >= 0 && d <= 7; }
+  return true;
+}
+
+function applyProjectFilters(rows){
+  var f = state.filters;
+  return rows.filter(function(p){
+    if (f.role && p.role !== f.role) return false;
+    if (f.priority && p.priority !== f.priority) return false;
+    if (f.status && p.status !== f.status) return false;
+    if (f.stage && p.stage !== f.stage) return false;
+    if (!dueMatches(p.dueDate)) return false;
+    return true;
+  });
+}
+function applyTaskFilters(rows){
+  var f = state.filters;
+  return rows.filter(function(x){
+    if (f.role && x.role !== f.role) return false;
+    if (f.priority && x.priority !== f.priority) return false;
+    if (f.status && x.status !== f.status) return false;
+    if (!dueMatches(x.dueDate)) return false;
+    return true;
+  });
+}
+function applyFunnelFilters(rows){
+  var f = state.filters;
+  return rows.filter(function(r){ return !f.role || r.role === f.role; });
+}
+
+/* ============================================================
+   MAIN ROUTER
+   ============================================================ */
+function render(){
+  var nav = currentNav();
+  $('viewTitle').textContent = nav.label;
+  $('addBtn').style.display = nav.list ? 'inline-block' : 'none';
+  renderFilters();
+  var panel = $('panel');
+  if (state.tab === 'home') { $('viewMeta').textContent = 'Aggregated view across projects, funnel, tasks, outreach & blockers'; panel.innerHTML = renderHome(); bindHomeLinks(); }
+  else if (state.tab === 'projects') { $('viewMeta').textContent = DB.projects.length + ' role(s) tracked'; panel.innerHTML = renderProjects(); }
+  else if (state.tab === 'funnel') { $('viewMeta').textContent = 'Conversion % = Onboarded / TOFU'; panel.innerHTML = renderFunnel(); }
+  else if (state.tab === 'tasks') { $('viewMeta').textContent = DB.tasks.length + ' task(s)'; panel.innerHTML = renderTasks(); }
+  else if (state.tab === 'outreach') { $('viewMeta').textContent = 'Reply & conversion rates computed'; panel.innerHTML = renderOutreach(); }
+  else if (state.tab === 'blockers') { $('viewMeta').textContent = 'Open issues by priority'; panel.innerHTML = renderBlockers(); }
+  bindRowActions();
+}
+
+function bindRowActions(){
+  Array.prototype.forEach.call($('panel').querySelectorAll('[data-edit]'), function(btn){
+    btn.addEventListener('click', function(){ openModal(btn.getAttribute('data-list'), btn.getAttribute('data-edit')); });
+  });
+  Array.prototype.forEach.call($('panel').querySelectorAll('[data-del]'), function(btn){
+    btn.addEventListener('click', function(){ deleteRow(btn.getAttribute('data-list'), btn.getAttribute('data-del')); });
+  });
+}
+
+var EDIT_SVG = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+var DEL_SVG = '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+function actionsCell(list, id){
+  return '<div class="row-actions">'+
+    '<button class="icon-btn" data-list="'+list+'" data-edit="'+id+'" title="Edit">'+EDIT_SVG+'</button>'+
+    '<button class="icon-btn del" data-list="'+list+'" data-del="'+id+'" title="Delete">'+DEL_SVG+'</button>'+
+    '</div>';
+}
+
+/* ============================================================
+   HOME DASHBOARD
+   ============================================================ */
+function renderHome(){
+  var t = todayStr();
+  var tasks = DB.tasks;
+  var todayTasks = tasks.filter(function(x){ return x.dueDate === t && slug(x.status) !== 'done'; });
+  var overdue = tasks.filter(function(x){ return x.dueDate && x.dueDate < t && slug(x.status) !== 'done'; });
+  var upcoming = tasks.filter(function(x){ var d = x.dueDate ? daysBetween(t, x.dueDate) : -99; return d >= 0 && d <= 7 && slug(x.status) !== 'done'; })
+                      .sort(function(a,b){ return (a.dueDate||'').localeCompare(b.dueDate||''); });
+  var activeRoles = DB.projects.filter(function(p){ return slug(p.status) === 'active'; });
+  var openBlockers = DB.blockers.filter(function(b){ return slug(b.status) !== 'resolved'; });
+  var prioRank = {high:0, medium:1, low:2};
+  openBlockers = openBlockers.slice().sort(function(a,b){ return (prioRank[slug(a.priority)]||9) - (prioRank[slug(b.priority)]||9); });
+
+  var doneThisWeek = tasks.filter(function(x){ return slug(x.status)==='done' && x.completedDate && daysBetween(x.completedDate, t) >= 0 && daysBetween(x.completedDate, t) <= 7; }).length;
+  var totalContacted = DB.outreach.reduce(function(s,o){ return s + num(o.contacted); }, 0);
+  var totalReplies = DB.outreach.reduce(function(s,o){ return s + num(o.replies); }, 0);
+  var avgConv = DB.funnel.length ? Math.round(DB.funnel.reduce(function(s,f){ return s + conv(f); }, 0) / DB.funnel.length * 10) / 10 : 0;
+
+  var recent = [];
+  DB.projects.forEach(function(p){ if (p.lastUpdated) recent.push({when:p.lastUpdated, what:p.role, sub:'Project updated · '+(p.stage||'')}); });
+  DB.tasks.forEach(function(x){ if (x.completedDate) recent.push({when:x.completedDate, what:x.task, sub:'Task completed · '+(x.role||'General')}); });
+  recent.sort(function(a,b){ return (b.when||'').localeCompare(a.when||''); });
+  recent = recent.slice(0,6);
+
+  var html = '';
+
+  // KPI tiles
+  var kpis = [
+    {l:'Active Roles', v:activeRoles.length, s:DB.projects.length+' total tracked'},
+    {l:'Open Blockers', v:openBlockers.length, s:openBlockers.filter(function(b){return slug(b.priority)==='high';}).length+' high priority'},
+    {l:'Tasks Done / Week', v:doneThisWeek, s:'completed last 7 days'},
+    {l:'Avg Conversion', v:avgConv+'%', s:'onboarded / TOFU'},
+    {l:'Candidates Contacted', v:totalContacted, s:'across all channels'},
+    {l:'Total Replies', v:totalReplies, s:(totalContacted?Math.round(totalReplies/totalContacted*1000)/10:0)+'% reply rate'}
+  ];
+  html += '<div class="kpi-grid">'+kpis.map(function(k,i){
+    return '<div class="kpi-card" style="--card-color:'+colorFor(i)+'"><div class="kpi-label">'+escapeHtml(k.l)+'</div>'+
+      '<div class="kpi-value">'+escapeHtml(String(k.v))+'</div><div class="kpi-sub">'+escapeHtml(k.s)+'</div></div>';
+  }).join('')+'</div>';
+
+  // Row 1: Today / Overdue
+  html += '<div class="grid-2">';
+  html += homeTaskCard('Today\'s Tasks', todayTasks, 'Nothing due today. Nice.');
+  html += homeTaskCard('Overdue Tasks', overdue, 'No overdue tasks.');
+  html += '</div>';
+
+  // Row 2: Upcoming / Active roles
+  html += '<div class="grid-2">';
+  html += homeTaskCard('Upcoming Deadlines (7 days)', upcoming, 'No deadlines in the next week.');
+  html += '<div class="card"><div class="card-title">Active Hiring Roles <span class="card-hint">status = Active</span></div>';
+  if (!activeRoles.length) html += '<div class="no-data">No active roles.</div>';
+  else html += activeRoles.map(function(p){
+    return '<div class="list-item"><div class="list-main"><div class="list-title">'+escapeHtml(p.role)+'</div>'+
+      '<div class="list-sub">'+escapeHtml(p.client||'')+' · '+escapeHtml(p.openings||0)+' opening(s)</div></div>'+
+      '<div class="list-side"><div class="mini-pills">'+pill('status', p.stage)+pill('health', p.health)+'</div></div></div>';
+  }).join('');
+  html += '</div></div>';
+
+  // Row 3: Funnel summary / Blockers
+  html += '<div class="grid-2">';
+  html += '<div class="card"><div class="card-title">Hiring Funnel Summary <span class="card-hint">conversion % per role</span></div>';
+  if (!DB.funnel.length) html += '<div class="no-data">No funnel data.</div>';
+  else {
+    var maxc = Math.max.apply(null, DB.funnel.map(conv).concat([1]));
+    html += '<div class="bar-chart">'+DB.funnel.map(function(f,i){
+      var c = conv(f); var w = maxc>0 ? Math.max(4, c/maxc*100) : 4;
+      return '<div class="bar-row"><div class="bar-label">'+escapeHtml(f.role)+'</div>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+w+'%;background:'+colorFor(i)+'">'+c+'%</div></div>'+
+        '<div class="bar-value">'+c+'%</div></div>';
+    }).join('')+'</div>';
+    var totTofu = DB.funnel.reduce(function(s,f){return s+num(f.tofu);},0);
+    var totOnb = DB.funnel.reduce(function(s,f){return s+num(f.onboarded);},0);
+    html += '<div class="list-sub" style="margin-top:10px;">Totals: '+totTofu+' TOFU · '+totOnb+' onboarded · overall '+(totTofu?Math.round(totOnb/totTofu*1000)/10:0)+'%</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-title">Current Blockers <span class="card-hint">open, by priority</span></div>';
+  if (!openBlockers.length) html += '<div class="no-data">No open blockers.</div>';
+  else html += openBlockers.map(function(b){
+    return '<div class="list-item"><div class="list-main"><div class="list-title">'+escapeHtml(b.issue)+'</div>'+
+      '<div class="list-sub">'+escapeHtml(b.role||'General')+' · '+escapeHtml(b.owner||'—')+' · ETA '+escapeHtml(b.eta||'TBD')+'</div></div>'+
+      '<div class="list-side"><div class="mini-pills">'+pill('priority', b.priority)+pill('blocker', b.status)+'</div></div></div>';
+  }).join('');
+  html += '</div></div>';
+
+  // Row 4: Recent updates
+  html += '<div class="card"><div class="card-title">Recent Updates <span class="card-hint">latest activity</span></div>';
+  if (!recent.length) html += '<div class="no-data">No recent activity.</div>';
+  else html += recent.map(function(r){
+    return '<div class="list-item"><div class="list-main"><div class="list-title">'+escapeHtml(r.what)+'</div>'+
+      '<div class="list-sub">'+escapeHtml(r.sub)+'</div></div>'+
+      '<div class="list-side">'+dateCell(r.when)+'</div></div>';
+  }).join('');
+  html += '</div>';
+
+  html += '<div class="helper-note">Mirrors the Slack <b>Hiring Command Center</b>. Timed Slack automations (9AM/6PM/hourly forms &amp; buttons) require a custom Slack app — see <b>AUTOMATION_SPEC.md</b>.</div>';
+  return html;
+}
+
+function homeTaskCard(title, rows, empty){
+  var html = '<div class="card"><div class="card-title">'+escapeHtml(title)+' <span class="card-hint">'+rows.length+' item(s)</span></div>';
+  if (!rows.length) html += '<div class="no-data">'+escapeHtml(empty)+'</div>';
+  else html += rows.slice(0,8).map(function(x){
+    return '<div class="list-item"><div class="list-main"><div class="list-title">'+escapeHtml(x.task)+'</div>'+
+      '<div class="list-sub">'+escapeHtml(x.role||'General')+' · '+escapeHtml(x.owner||'—')+(x.dueTime?' · '+escapeHtml(x.dueTime):'')+'</div></div>'+
+      '<div class="list-side">'+dateCell(x.dueDate)+'<div class="mini-pills">'+pill('priority',x.priority)+pill('task',x.status)+'</div></div></div>';
+  }).join('');
+  html += '</div>';
+  return html;
+}
+
+function bindHomeLinks(){ /* reserved for future deep-links */ }
+
+/* ============================================================
+   LIST VIEWS
+   ============================================================ */
+function tableShell(headers, bodyRows, minWidth){
+  var ths = headers.map(function(h){ return '<th>'+escapeHtml(h)+'</th>'; }).join('');
+  var mw = minWidth ? ' style="min-width:'+minWidth+'px;"' : '';
+  return '<div class="table-wrap"><table'+mw+'><thead><tr>'+ths+'</tr></thead><tbody>'+bodyRows+'</tbody></table></div>';
+}
+function emptyRow(cols, msg){ return '<tr><td colspan="'+cols+'"><div class="no-data">'+escapeHtml(msg)+'</div></td></tr>'; }
+
+function renderProjects(){
+  var rows = applyProjectFilters(DB.projects);
+  var head = '<div class="section-head"><h3>Active Hiring Projects</h3><span class="hint">'+rows.length+' of '+DB.projects.length+' shown</span></div>';
+  var headers = ['Role','Client','Status','Priority','Stage','Health','Openings','Comp','Location','Target','Manager','Next Action','Due','Updated','Actions'];
+  var body;
+  if (!rows.length) body = emptyRow(headers.length, 'No projects match the current filters.');
+  else body = rows.map(function(p){
+    return '<tr>'+
+      '<td class="name-cell">'+escapeHtml(p.role)+'<div class="sub-cell">'+escapeHtml(p.experience||'')+'</div></td>'+
+      '<td>'+escapeHtml(p.client||'—')+'</td>'+
+      '<td>'+pill('status',p.status)+'</td>'+
+      '<td>'+pill('priority',p.priority)+'</td>'+
+      '<td>'+pill('status',p.stage)+'</td>'+
+      '<td>'+pill('health',p.health)+'</td>'+
+      '<td>'+escapeHtml(p.openings||0)+'</td>'+
+      '<td class="nowrap">'+escapeHtml(p.compensation||'—')+'</td>'+
+      '<td>'+escapeHtml(p.location||'—')+'</td>'+
+      '<td class="nowrap">'+escapeHtml(p.targetDate||'—')+'</td>'+
+      '<td>'+escapeHtml(p.manager||'—')+'</td>'+
+      '<td>'+escapeHtml(p.nextAction||'—')+'</td>'+
+      '<td class="nowrap">'+dateCell(p.dueDate)+'</td>'+
+      '<td class="nowrap">'+escapeHtml(p.lastUpdated||'—')+'</td>'+
+      '<td>'+actionsCell('projects', p.id)+'</td>'+
+      '</tr>';
+  }).join('');
+  return head + tableShell(headers, body, 1700);
+}
+
+function renderFunnel(){
+  var rows = applyFunnelFilters(DB.funnel);
+  var head = '<div class="section-head"><h3>Hiring Funnel</h3><span class="hint">Conversion % = Onboarded / TOFU · Drop-offs auto</span></div>';
+  var html = head;
+  var stages = [
+    ['tofu','TOFU'],['registered','Registered'],['assessmentSent','Assessment Sent'],['assessmentCleared','Assessment Cleared'],
+    ['aiStarted','AI Interview Started'],['aiCompleted','AI Interview Completed'],['aiCleared','AI Cleared'],
+    ['humanInterview','Human Interview'],['offerReleased','Offer Released'],['offerAccepted','Offer Accepted'],['onboarded','Onboarded']
+  ];
+
+  if (!rows.length) html += '<div class="card"><div class="no-data">No funnel rows match. Add one with + Add.</div></div>';
+  rows.forEach(function(f, idx){
+    var top = num(f.tofu) || 1;
+    html += '<div class="card"><div class="card-title">'+escapeHtml(f.role)+
+      ' <span class="card-hint">Conversion '+conv(f)+'% · Drop-offs '+dropoffs(f)+'</span></div>';
+    html += '<div class="funnel">'+stages.map(function(s, i){
+      var val = num(f[s[0]]);
+      var w = Math.max(3, val/top*100);
+      return '<div class="funnel-row"><div class="funnel-stage">'+escapeHtml(s[1])+'</div>'+
+        '<div class="funnel-bar-track"><div class="funnel-bar" style="width:'+w+'%;background:'+colorFor(i)+'">'+val+'</div></div>'+
+        '<div class="funnel-num">'+val+'</div></div>';
+    }).join('')+'</div>';
+    html += '<div style="margin-top:8px;">'+actionsCell('funnel', f.id)+'</div></div>';
+  });
+
+  // combined table
+  var headers = ['Role','TOFU','Reg','Assess Sent','Assess Cleared','AI Started','AI Completed','AI Cleared','Human Int','Offer Rel','Offer Acc','Onboarded','Drop-offs','Conv %','Actions'];
+  var body;
+  if (!rows.length) body = emptyRow(headers.length, 'No funnel data.');
+  else body = rows.map(function(f){
+    return '<tr><td class="name-cell">'+escapeHtml(f.role)+'</td>'+
+      '<td>'+num(f.tofu)+'</td><td>'+num(f.registered)+'</td><td>'+num(f.assessmentSent)+'</td><td>'+num(f.assessmentCleared)+'</td>'+
+      '<td>'+num(f.aiStarted)+'</td><td>'+num(f.aiCompleted)+'</td><td>'+num(f.aiCleared)+'</td><td>'+num(f.humanInterview)+'</td>'+
+      '<td>'+num(f.offerReleased)+'</td><td>'+num(f.offerAccepted)+'</td><td>'+num(f.onboarded)+'</td>'+
+      '<td>'+dropoffs(f)+'</td><td><span class="pill accent">'+conv(f)+'%</span></td>'+
+      '<td>'+actionsCell('funnel', f.id)+'</td></tr>';
+  }).join('');
+  html += '<div style="margin-top:6px;">'+tableShell(headers, body, 1500)+'</div>';
+  return html;
+}
+
+function renderTasks(){
+  var rows = applyTaskFilters(DB.tasks);
+  var head = '<div class="section-head"><h3>Daily Tasks</h3><span class="hint">'+rows.length+' of '+DB.tasks.length+' shown</span></div>';
+  var headers = ['Task','Role','Priority','Status','Due','Time','Duration','Owner','Completed','Notes','Actions'];
+  var body;
+  if (!rows.length) body = emptyRow(headers.length, 'No tasks match the current filters.');
+  else body = rows.map(function(x){
+    return '<tr><td class="name-cell">'+escapeHtml(x.task)+'</td>'+
+      '<td>'+escapeHtml(x.role||'General')+'</td>'+
+      '<td>'+pill('priority',x.priority)+'</td>'+
+      '<td>'+pill('task',x.status)+'</td>'+
+      '<td class="nowrap">'+dateCell(x.dueDate)+'</td>'+
+      '<td class="nowrap">'+escapeHtml(x.dueTime||'—')+'</td>'+
+      '<td>'+escapeHtml(x.duration||'—')+'</td>'+
+      '<td>'+escapeHtml(x.owner||'—')+'</td>'+
+      '<td class="nowrap">'+escapeHtml(x.completedDate||'—')+'</td>'+
+      '<td>'+escapeHtml(x.notes||'')+'</td>'+
+      '<td>'+actionsCell('tasks', x.id)+'</td></tr>';
+  }).join('');
+  return head + tableShell(headers, body, 1300);
+}
+
+function renderOutreach(){
+  var rows = DB.outreach.slice();
+  var head = '<div class="section-head"><h3>Outreach Tracker</h3><span class="hint">reply-rate &amp; conversion-rate computed</span></div>';
+  var headers = ['Role','Channel','Contacted','Replies','Reply %','Interviews','Conversions','Conv %','Next Follow-up','Status','Notes','Actions'];
+  var body;
+  if (!rows.length) body = emptyRow(headers.length, 'No outreach rows yet.');
+  else body = rows.map(function(o){
+    var c = num(o.contacted);
+    var replyRate = c ? Math.round(num(o.replies)/c*1000)/10 : 0;
+    var convRate = c ? Math.round(num(o.conversions)/c*1000)/10 : 0;
+    return '<tr><td class="name-cell">'+escapeHtml(o.role||'—')+'</td>'+
+      '<td><span class="pill accent">'+escapeHtml(o.channel||'—')+'</span></td>'+
+      '<td>'+c+'</td><td>'+num(o.replies)+'</td><td>'+replyRate+'%</td>'+
+      '<td>'+num(o.interviews)+'</td><td>'+num(o.conversions)+'</td><td>'+convRate+'%</td>'+
+      '<td class="nowrap">'+dateCell(o.followUp)+'</td>'+
+      '<td>'+escapeHtml(o.status||'—')+'</td>'+
+      '<td>'+escapeHtml(o.notes||'')+'</td>'+
+      '<td>'+actionsCell('outreach', o.id)+'</td></tr>';
+  }).join('');
+  return head + tableShell(headers, body, 1300);
+}
+
+function renderBlockers(){
+  var rows = DB.blockers.slice();
+  var prioRank = {high:0, medium:1, low:2};
+  rows.sort(function(a,b){ return (prioRank[slug(a.priority)]||9) - (prioRank[slug(b.priority)]||9); });
+  var head = '<div class="section-head"><h3>Blockers</h3><span class="hint">'+rows.filter(function(b){return slug(b.status)!=='resolved';}).length+' open</span></div>';
+  var headers = ['Role','Issue','Priority','Owner','Reported','ETA','Status','Resolution','Actions'];
+  var body;
+  if (!rows.length) body = emptyRow(headers.length, 'No blockers logged.');
+  else body = rows.map(function(b){
+    return '<tr><td class="name-cell">'+escapeHtml(b.role||'General')+'</td>'+
+      '<td>'+escapeHtml(b.issue||'')+'</td>'+
+      '<td>'+pill('priority',b.priority)+'</td>'+
+      '<td>'+escapeHtml(b.owner||'—')+'</td>'+
+      '<td class="nowrap">'+escapeHtml(b.reported||'—')+'</td>'+
+      '<td class="nowrap">'+dateCell(b.eta)+'</td>'+
+      '<td>'+pill('blocker',b.status)+'</td>'+
+      '<td>'+escapeHtml(b.resolution||'—')+'</td>'+
+      '<td>'+actionsCell('blockers', b.id)+'</td></tr>';
+  }).join('');
+  return head + tableShell(headers, body, 1200);
+}
+
+/* ============================================================
+   MODAL FORM (add / edit / delete)
+   ============================================================ */
+var modalState = { list:null, id:null };
+
+function listLabel(list){
+  var map = {projects:'Hiring Project', funnel:'Funnel Row', tasks:'Task', outreach:'Outreach Row', blockers:'Blocker'};
+  return map[list] || list;
+}
+function findRow(list, id){ var arr = DB[list]; for (var i=0;i<arr.length;i++) if (arr[i].id === id) return arr[i]; return null; }
+
+function fieldInput(f, val){
+  var v = (val === undefined || val === null) ? '' : val;
+  var id = 'fld_' + f.k;
+  if (f.t === 'select'){
+    var opts = '<option value="">— select —</option>' + f.opt.map(function(o){
+      return '<option value="'+escapeHtml(o)+'"'+(String(v)===o?' selected':'')+'>'+escapeHtml(o)+'</option>';
+    }).join('');
+    return '<select class="select" id="'+id+'" data-k="'+f.k+'">'+opts+'</select>';
+  }
+  if (f.t === 'roleSelect'){
+    var roles = roleNames();
+    var opts2 = '<option value="">General / none</option>' + roles.map(function(o){
+      return '<option value="'+escapeHtml(o)+'"'+(String(v)===o?' selected':'')+'>'+escapeHtml(o)+'</option>';
+    }).join('');
+    // allow custom existing value not in list
+    if (v && roles.indexOf(String(v)) === -1) opts2 += '<option value="'+escapeHtml(v)+'" selected>'+escapeHtml(v)+'</option>';
+    return '<select class="select" id="'+id+'" data-k="'+f.k+'">'+opts2+'</select>';
+  }
+  if (f.t === 'textarea'){
+    return '<textarea class="input" id="'+id+'" data-k="'+f.k+'" rows="2">'+escapeHtml(v)+'</textarea>';
+  }
+  var type = f.t === 'number' ? 'number' : (f.t === 'date' ? 'date' : (f.t === 'time' ? 'time' : 'text'));
+  return '<input class="input" id="'+id+'" data-k="'+f.k+'" type="'+type+'" value="'+escapeHtml(v)+'">';
+}
+
+function openModal(list, id){
+  modalState.list = list;
+  modalState.id = id || null;
+  var row = id ? findRow(list, id) : {};
+  var schema = SCHEMA[list];
+  $('modalTitle').textContent = (id ? 'Edit ' : 'Add ') + listLabel(list);
+  $('modalSub').textContent = id ? 'Update the fields below and save.' : 'Fill in the fields below to create a new entry.';
+  var html = '<div class="form-grid">' + schema.map(function(f){
+    return '<div class="form-field'+(f.full||f.t==='textarea'?' full':'')+'">'+
+      '<div class="field"><label>'+escapeHtml(f.l)+(f.req?' *':'')+'</label>'+fieldInput(f, row[f.k])+'</div></div>';
+  }).join('') + '</div>';
+  if (list === 'funnel') html += '<div class="helper-note"><b>Conversion %</b> (Onboarded / TOFU) and <b>Drop-offs</b> (TOFU − Onboarded) are computed automatically on save.</div>';
+  $('modalBody').innerHTML = html;
+  $('modalDelete').style.visibility = id ? 'visible' : 'hidden';
+  $('modal').classList.remove('hidden');
+}
+
+function closeModal(){ $('modal').classList.add('hidden'); modalState.list = null; modalState.id = null; }
+
+function saveModal(){
+  var list = modalState.list;
+  if (!list) return;
+  var schema = SCHEMA[list];
+  var data = {};
+  var reqMissing = null;
+  schema.forEach(function(f){
+    var el = document.querySelector('[data-k="'+f.k+'"]');
+    var val = el ? el.value : '';
+    if (f.t === 'number') val = val === '' ? 0 : num(val);
+    if (f.req && (val === '' || val === null || val === undefined)) reqMissing = f.l;
+    data[f.k] = val;
+  });
+  if (reqMissing){ alert(reqMissing + ' is required.'); return; }
+
+  if (list === 'projects' && !data.lastUpdated) data.lastUpdated = todayStr();
+
+  if (modalState.id){
+    var row = findRow(list, modalState.id);
+    if (row){ for (var k in data) row[k] = data[k]; if (list==='projects') row.lastUpdated = data.lastUpdated || todayStr(); }
+  } else {
+    data.id = uid();
+    DB[list].push(data);
+  }
+  saveAll();
+  closeModal();
+  renderNav();
+  render();
+}
+
+function deleteRow(list, id){
+  var row = findRow(list, id);
+  var name = row ? (row.role || row.task || row.issue || 'this entry') : 'this entry';
+  if (!confirm('Delete "' + name + '"? This cannot be undone.')) return;
+  DB[list] = DB[list].filter(function(r){ return r.id !== id; });
+  saveAll();
+  renderNav();
+  render();
+}
+
+/* ============================================================
+   ADMIN / SETTINGS (Export / Import / Reset)
+   ============================================================ */
+function openSettings(){
+  modalState.list = null;
+  modalState.id = null;
+  $('modalTitle').textContent = 'Admin & Data';
+  $('modalSub').textContent = 'Back up, restore, or reset your Hiring Command Center data.';
+  $('modalDelete').style.visibility = 'hidden';
+  var counts = 'Projects '+DB.projects.length+' · Funnel '+DB.funnel.length+' · Tasks '+DB.tasks.length+' · Outreach '+DB.outreach.length+' · Blockers '+DB.blockers.length;
+  $('modalBody').innerHTML =
+    '<div class="card" style="margin-bottom:10px;"><div class="card-title">Current Data</div>'+
+      '<div class="list-sub" style="font-size:12px;">'+escapeHtml(counts)+'</div></div>'+
+    '<div class="card" style="margin-bottom:10px;"><div class="card-title">Backup &amp; Restore</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
+        '<button class="btn primary" id="exportBtn">Export JSON</button>'+
+        '<button class="btn" id="importBtn">Import JSON</button>'+
+        '<input type="file" id="importFile" accept="application/json,.json" style="display:none;">'+
+      '</div>'+
+      '<div class="list-sub" style="margin-top:8px;">Export downloads a full snapshot. Import replaces all current data.</div></div>'+
+    '<div class="card"><div class="card-title">Danger Zone</div>'+
+      '<button class="btn danger" id="resetBtn">Reset to seed data</button>'+
+      '<div class="list-sub" style="margin-top:8px;">Clears local data and restores the original sample dataset.</div></div>'+
+    '<div class="helper-note">Mirrors the Slack <b>Hiring Command Center</b>. Timed Slack automations (9AM/6PM/hourly forms &amp; buttons) require a custom Slack app — see <b>AUTOMATION_SPEC.md</b>.</div>';
+  $('modal').classList.remove('hidden');
+
+  $('exportBtn').addEventListener('click', exportJSON);
+  $('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+  $('importFile').addEventListener('change', importJSON);
+  $('resetBtn').addEventListener('click', function(){
+    if (confirm('Reset all data to the original seed dataset? This cannot be undone.')){
+      seed(); initData(); closeModal(); renderNav(); render();
+    }
+  });
+}
+
+function exportJSON(){
+  var payload = { app:'hiring-command-center', version:BUILD, exported:new Date().toISOString(),
+    data: { projects:DB.projects, funnel:DB.funnel, tasks:DB.tasks, outreach:DB.outreach, blockers:DB.blockers } };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'hiring-command-center-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+}
+
+function importJSON(e){
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var parsed = JSON.parse(reader.result);
+      var d = parsed && parsed.data ? parsed.data : parsed;
+      if (!d || typeof d !== 'object') throw new Error('bad');
+      DB.projects = Array.isArray(d.projects) ? d.projects : [];
+      DB.funnel   = Array.isArray(d.funnel) ? d.funnel : [];
+      DB.tasks    = Array.isArray(d.tasks) ? d.tasks : [];
+      DB.outreach = Array.isArray(d.outreach) ? d.outreach : [];
+      DB.blockers = Array.isArray(d.blockers) ? d.blockers : [];
+      // ensure ids
+      ['projects','funnel','tasks','outreach','blockers'].forEach(function(l){
+        DB[l].forEach(function(r){ if (!r.id) r.id = uid(); });
+      });
+      saveAll();
+      persist('seeded', true);
+      closeModal(); renderNav(); render();
+      alert('Import successful.');
+    } catch(err){
+      alert('Import failed: the file is not valid Hiring Command Center JSON.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ============================================================
+   EVENTS + INIT
+   ============================================================ */
+function bindGlobalEvents(){
+  $('addBtn').addEventListener('click', function(){ var n = currentNav(); if (n.list) openModal(n.list, null); });
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalCancel').addEventListener('click', closeModal);
+  $('modalSave').addEventListener('click', function(){ if (modalState.list) saveModal(); else closeModal(); });
+  $('modalDelete').addEventListener('click', function(){
+    if (modalState.list && modalState.id){ var l = modalState.list, i = modalState.id; closeModal(); deleteRow(l, i); }
+  });
+  $('modal').addEventListener('click', function(ev){ if (ev.target === $('modal')) closeModal(); });
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && !$('modal').classList.contains('hidden')) closeModal(); });
+}
+
+function init(){
+  $('buildStamp').textContent = 'build ' + BUILD;
+  initData();
+  bindGlobalEvents();
+  renderNav();
+  render();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
